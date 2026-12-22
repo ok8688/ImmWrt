@@ -162,6 +162,8 @@ jobs:
           t = re.sub(r'^PKG_SOURCE:=.*$', 'PKG_SOURCE_PROTO:=cargo-vendor-github\nPKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-vendor.tar.zst', t, flags=re.M)
           t = re.sub(r'^PKG_SOURCE_URL:=.*$', 'PKG_SOURCE_URL:=@OPENWRT\nPKG_VENDOR_REPO:=shadowsocks/shadowsocks-rust\nPKG_VENDOR_TAG:=v$(PKG_VERSION)\nPKG_VENDOR_HASH:=' + vendor_hash, t, flags=re.M)
           t = re.sub(r'^PKG_HASH:=.*$', 'PKG_HASH:=skip', t, flags=re.M)
+          # David Mandy 2026-12-23: core rust-package.mk 路徑少咗 libstd-rust 依賴
+          t = t.replace('DEPENDS:=$$(RUST_ARCH_DEPENDS)', 'DEPENDS:=$$(RUST_ARCH_DEPENDS) +libstd-rust')
           mf.write_text(t)
           print('shadowsocks-rust Makefile rewritten for cargo-vendor-github')
           PYEOF
