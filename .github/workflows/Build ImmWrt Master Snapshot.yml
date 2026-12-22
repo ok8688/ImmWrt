@@ -1954,6 +1954,14 @@ jobs:
           done
           echo "✅ Chinese LuCI config audit passed"
 
+          if [ "${INCLUDE_SS_RUST}" = "true" ]; then
+            echo "--- ss-rust diagnostic: .config symbols ---"
+            grep -E 'shadowsocks|RUST|libstd' .config || true
+            echo "--- ss-rust diagnostic: package metadata ---"
+            grep -n -A12 'config PACKAGE_shadowsocks-rust-sslocal' tmp/.config-package.in 2>/dev/null || echo "sslocal not in tmp/.config-package.in"
+            grep -rn 'shadowsocks-rust' tmp/info/.packageinfo-* 2>/dev/null | head -5 || true
+          fi
+
           echo "=== 🔒 Post-Defconfig Common Required Package Audit ==="
           COMMON_REQUIRED_PACKAGES="luci luci-app-passwall luci-i18n-passwall-zh-cn sing-box geoview ca-bundle ca-certificates smartdns luci-app-smartdns luci-i18n-smartdns-zh-cn luci-app-ddns luci-i18n-ddns-zh-cn ddns-scripts-cloudflare luci-theme-vantage luci-app-vantage luci-app-vantage-traffic luci-i18n-vantage-zh-cn luci-i18n-vantage-theme-zh-cn luci-i18n-vantage-traffic-zh-cn luci-app-vantage-updater luci-i18n-vantage-updater-zh-cn luci-i18n-base-zh-cn qemu-ga irqbalance kmod-wireguard wireguard-tools luci-proto-wireguard qrencode kmod-crypto-kpp kmod-crypto-lib-chacha20poly1305 luci-app-advanced-reboot luci-i18n-advanced-reboot-zh-cn htop nano curl ethtool wget-ssl unzip kmod-tcp-bbr openssh-sftp-server kmod-nft-offload luci-app-sqm sqm-scripts"
           if [ "${INCLUDE_SS_RUST}" = "true" ]; then COMMON_REQUIRED_PACKAGES="$COMMON_REQUIRED_PACKAGES shadowsocks-rust-sslocal"; fi
