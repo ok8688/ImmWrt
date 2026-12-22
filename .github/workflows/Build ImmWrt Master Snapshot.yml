@@ -4,6 +4,7 @@ env:
   IMMORTALWRT_VERSION: master
   INCLUDE_XRAY: "true"
   INCLUDE_SS_RUST: "false"
+  RUST_PREBUILT: "true"
   CACHE_NS: snapshot
   RELEASE_TAG_PREFIX: SNAPSHOT
   RELEASE_TITLE: "ImmWrt SNAPSHOT Experimental"
@@ -1798,11 +1799,16 @@ jobs:
             if [ "${INCLUDE_SS_RUST}" = "true" ]; then
               echo "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Client=y"
               echo "CONFIG_PACKAGE_shadowsocks-rust-sslocal=y"
+            else
+              echo "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Client=n"
+            fi
+            # smartdns include core rust-package.mk 無條件拖出 rust/host build depends；
+            # IW master 預設 toolchain None 會每輪源碼編 Rust（b97 實測 136 分鐘）。
+            # RUST_PREBUILT=true（只 IW Snapshot）開預編工具鏈避開；SS 開關獨立。
+            if [ "${RUST_PREBUILT}" = "true" ] || [ "${INCLUDE_SS_RUST}" = "true" ]; then
               echo "CONFIG_DEVEL=y"
               echo "CONFIG_RUST_TOOLCHAINOPTS=y"
               echo "CONFIG_RUST_TOOLCHAIN_PREBUILT=y"
-            else
-              echo "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Client=n"
             fi
             echo "CONFIG_PACKAGE_geoview=y"
             echo "CONFIG_PACKAGE_ca-bundle=y"
